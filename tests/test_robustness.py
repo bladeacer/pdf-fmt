@@ -1,6 +1,5 @@
 import io
 import os
-import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
@@ -15,7 +14,8 @@ from pdf_fmt.parser import _get_validated_cores, _run_image_pipeline
 from pdf_fmt.parser import images as image_pipeline_module
 from pdf_fmt.processing import PageProcessArgs, _run_processing_pool
 from pdf_fmt.processing import pool as pool_module
-from pdf_fmt.spell import _english_backend, enforce_spelling
+from pdf_fmt.spell import enforce_spelling
+from pdf_fmt.spell.variant_data import _codespell_pairs, variant_pairs
 
 
 def page_args(text: str) -> PageProcessArgs:
@@ -110,19 +110,21 @@ class TestPoolErrors(unittest.TestCase):
 class TestLazyEnglishBackend(unittest.TestCase):
 
     def setUp(self):
-        _english_backend.cache_clear()
-        self.addCleanup(_english_backend.cache_clear)
+        variant_pairs.cache_clear()
+        _codespell_pairs.cache_clear()
+        self.addCleanup(variant_pairs.cache_clear)
+        self.addCleanup(_codespell_pairs.cache_clear)
 
-    def test_backend_is_loaded_once_per_process(self):
+    def test_variant_data_is_loaded_once_per_process(self):
         enforce_spelling("color", "en-GB", [])
         enforce_spelling("colour", "en-US", [])
-        info = _english_backend.cache_info()
+        info = variant_pairs.cache_info()
         self.assertEqual(info.misses, 1)
         self.assertEqual(info.hits, 1)
 
-    def test_missing_backend_raises_an_explicit_error(self):
-        with patch.dict(sys.modules, {"breame.spelling": None}):
-            with self.assertRaisesRegex(RuntimeError, "breame"):
+    def test_missing_data_raises_an_explicit_error(self):
+        with patch('pdf_fmt.spell.variant_data.files', side_effect=ModuleNotFoundError):
+            with self.assertRaisesRegex(RuntimeError, "codespell"):
                 enforce_spelling("colour", "en-GB", [])
 
 

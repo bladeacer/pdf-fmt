@@ -129,7 +129,7 @@ class TestCliE2E(unittest.TestCase):
                 text=True, timeout=60,
             )
             self.assertEqual(version.returncode, 0)
-            self.assertIn('pdf-fmt 1.0.0', version.stdout)
+            self.assertIn('pdf-fmt 1.1.0', version.stdout)
 
             missing = subprocess.run(
                 [sys.executable, str(SCRIPT), str(root / 'absent.pdf')],
@@ -357,6 +357,110 @@ class TestImageE2E(unittest.TestCase):
             with redirect_stdout(io.StringIO()):
                 _discard_similar_images(str(images_dir), 95)
             self.assertEqual(len(list(images_dir.glob('*.png'))), 1)
+
+
+class TestConfigOptionsE2E(unittest.TestCase):
+
+    def extract(self, pages: list[list[str]], configure, locale: str = 'en-GB',
+                **pdf_kwargs: Any) -> str:
+        """Runs the pipeline with a config change and returns the written file."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            pdf = write_pdf(root, pages=pages, **pdf_kwargs)
+            settings = base_config(root, locale=locale)
+            configure(settings)
+            with patch.object(sys, 'argv', ['pdf-fmt', str(pdf)]):
+                with redirect_stdout(io.StringIO()):
+                    execute_main_pipeline(settings)
+            return (root / 'out.md').read_text(encoding='utf-8')
+
+    def test_allowed_chars_regex_filters_unwanted_characters(self):
+        written = self.extract(
+            [['这是一个测试 Hello'], ['Second page.'], ['Third page.']],
+            lambda settings: settings['filters'].update(
+                allowed_chars_regex=r'[a-zA-Z0-9\s]+'
+            ),
+            locale='zh-CN',
+        )
+        self.assertIn('Hello', written)
+        self.assertNotIn('测试', written)
+
+    def test_footer_regexes_excludes_matching_lines(self):
+        written = self.extract(
+            [['Keep me.', 'REMOVE 42', 'Tail.'], ['Next.'], ['Last.']],
+            lambda settings: settings['filters'].update(
+                footer_regexes=[r'^REMOVE']
+            ),
+        )
+        self.assertIn('Keep me.', written)
+        self.assertNotIn('REMOVE 42', written)
+
+    def test_max_chars_per_line_wraps_long_lines(self):
+        written = self.extract(
+            [['Alpha beta gamma delta.'], ['Next.'], ['Last.']],
+            lambda settings: settings['formatting'].update(max_chars_per_line=12),
+        )
+        self.assertIn('Alpha beta\ngamma delta.', written)
+
+    def test_page_separator_none_removes_separators(self):
+        written = self.extract(
+            PAGES,
+            lambda settings: settings['formatting'].update(page_separator='none'),
+        )
+        self.assertNotIn('___', written)
+        self.assertNotIn('Page 2', written)
+
+    def test_enforce_line_capitalization(self):
+        written = self.extract(
+            [['lower case line.'], ['Next.'], ['Last.']],
+            lambda settings: settings['formatting'].update(
+                enforce_line_capitalization=True
+            ),
+        )
+        self.assertIn('Lower case line.', written)
+
+    def test_regex_enclosures_wrap_matches(self):
+        written = self.extract(
+            [['Use [1, 2, 3] here.'], ['Next.'], ['Last.']],
+            lambda settings: settings['formatting'].update(
+                regex_enclosures=[{'pattern': r'\[.*?\]', 'wrapper': '`'}]
+            ),
+        )
+        self.assertIn('`[1, 2, 3]`', written)
+
+    def test_ignore_locale_strings_protects_words(self):
+        written = self.extract(
+            [['Colour and organisation.'], ['Next.'], ['Last.']],
+            lambda settings: settings['filters']['linting']['spelling'].update(
+                enforce_locale='en-US',
+                ignore_locale_strings={'en-US': ['colour']},
+            ),
+        )
+        self.assertIn('Colour and organization.', written)
+
+    @staticmethod
+    def disable_variants(settings: Dict[str, Any]) -> None:
+        """Switches the locale to US English and turns variant conversion off."""
+        settings['filters']['linting']['spelling']['enforce_locale'] = 'en-US'
+        settings['filters']['linting'].setdefault('auto_apply', {})['variant'] = False
+
+    def test_auto_apply_variant_disabled(self):
+        written = self.extract(
+            [['Colour and organisation.'], ['Next.'], ['Last.']],
+            self.disable_variants,
+        )
+        self.assertIn('Colour and organisation.', written)
+
+    def test_extract_table_options(self):
+        written = self.extract(
+            PAGES,
+            lambda settings: settings['formatting'].update(
+                extract_table={'vertical_strategy': 'lines',
+                               'horizontal_strategy': 'lines'}
+            ),
+            table=True,
+        )
+        self.assertIn('| Name | Value |', written)
 
 
 class TestConfigE2E(unittest.TestCase):
