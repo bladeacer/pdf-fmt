@@ -1,54 +1,41 @@
 # ------------------------------------------------------------------------------
+# pdf-fmt configuration
+#
+# Every value below matches the built-in default. Copy this file and change only
+# the options you need. Regexes use Python syntax and are case-insensitive where
+# the option says so. See https://docs.python.org/3/library/re.html
+# ------------------------------------------------------------------------------
+
+# ------------------------------------------------------------------------------
 # 1. FILTERS
-# Rules for character filtering, spelling linting, and line exclusion.
-# REGEX IS NOT CASE SENSITIVE, using Python flavoured regex. For more information, view https://docs.python.org/3/library/re.html
+# Character filtering, footer exclusion and spelling enforcement.
 # ------------------------------------------------------------------------------
 filters:
-  
-  # The set of allowed characters. Any character not matching this will be filtered.
-  allowed_chars_regex: '[a-zA-Z0-9\s!\"#$%&''()*+,-./:;<=>?@\[\\\]^_`{|}~]+'
 
-  # List of regexes to identify and exclude footer or header lines (case-insensitive).
-  footer_regexes:
-    # 1. Bare Page Numbers (e.g., "5", " 10 ")
-    - '^\s*\d+\s*$'
-    
-    # 2. Module Codes (Generalized: Matches any letters followed by digits, e.g., "IT1234", "BX9001", "CS101")
-    - '^.*\s*[A-Za-z]+\d+\s.*$'
-    
-    # 3. Another Module Code (e.g., "12S3v4")
-    - '^.*\d+S\d+[vV]\d+.*$'
+  # Characters kept during extraction. The default keeps Unicode letters, so
+  # Chinese text survives. The old ASCII-only pattern is shown for reference:
+  # '[a-zA-Z0-9\s!\"#$%&''()*+,-./:;<=>?@\[\\\]^_`{|}~]+'
+  allowed_chars_regex: '[\w\s!\"#$%&''()*+,-./:;<=>?@\[\\\]^_`{|}~]+'
 
-    - '^.*Copyright.*$'
-    - '^.*Official.*$'
-    - '^.*Private.*$'
-    - '^.*All rights reserved.*$'
-     
-    # 4. Academic year e.g. AY2019
-    - '^.*(?:AY\s?)?\d{4}.*$'
-    # 5. Document version
-    - '^.*v\d\.\d$'
-    # 6. Bare page number e.g. Page 1 out of 10.
-    - '^Page\s\d.*$'
+  # Full lines that match any regex are dropped. Empty means no lines are dropped.
+  # Example patterns for page numbers and module codes:
+  #   - '^\s*\d+\s*$'
+  #   - '^.*Copyright.*$'
+  footer_regexes: []
 
-    # x. Add any other full line patterns here:
-    # - '^.*Confidential Document.*$'
-  
-  # Configuration for enforcing spelling rules.
   linting:
-
-    # BCP 47 tags: "en-US", "en-GB", "zh-CN", "zh-HK", "zh-TW" or "off".
-    # Legacy values "en-UK" and "none" are rejected.
     spelling:
-      enforce_locale: "en-GB"
+      # BCP 47 tags: "en-US", "en-GB", "zh-CN", "zh-HK", "zh-TW" or "off".
+      # Legacy values "en-UK" and "none" are rejected.
+      enforce_locale: "en-US"
 
-      # Per-locale user dictionaries. They also override curated mappings.
+      # Protected words, keyed by locale. They are never converted. The old
+      # en-GB entries ("filter", "connection", "categorical") are not needed:
+      # the current variant data never produces "philtre" or "connexion".
+      # Example: en-GB: ["localisation"]
       ignore_locale_strings:
-        en-GB:
-          - "filter"
-          - "connection"
-          - "categorical"
         en-US: []
+        en-GB: []
         zh-CN: []
         zh-HK: []
         zh-TW: []
@@ -56,7 +43,7 @@ filters:
       # Detect Han script per page block before applying locale rules.
       auto_detect_script: false
 
-    # Suggestion categories that are applied without user review.
+    # Suggestion categories applied without user review.
     auto_apply:
       variant: true
       grammar: false
@@ -64,107 +51,75 @@ filters:
 
 # ------------------------------------------------------------------------------
 # 2. CONVERSION
-# Configuration for converting non-PDF documents (requires LibreOffice or pandoc).
-# The output PDF would be in the same directory as the input file.
+# Non-PDF formats converted with LibreOffice or pandoc before extraction.
 # ------------------------------------------------------------------------------
 conversion:
-  
-  # List of file extensions that the program should attempt to convert to PDF 
-  # before extraction.
-  supported_formats: 
+  # Example additions: 'xls', 'xlsx', 'odp'
+  supported_formats:
     - 'pptx'
     - 'ppt'
     - 'doc'
     - 'docx'
     - 'odt'
-    - 'xls'
-    - 'xlsx'
-  
+
 # ------------------------------------------------------------------------------
 # 3. PROCESSING
-# Configuration during processing
 # ------------------------------------------------------------------------------
 processing:
-  # Number of CPU cores used when processing PDF extraction.
-  #
-  # If set to 0, will default to one less than the number of maximum CPU cores. 
-  # Do not set to 0 if using binary.
+  # Worker count. 0 selects one less than the available CPU count.
+  # Do not set 0 in the compiled binary.
   cores: 0
 
 # ------------------------------------------------------------------------------
 # 4. FORMATTING
-# Rules governing line breaks, line joining, indentation, capitalization, and custom enclosures.
+# Line breaks, joining, page separators, capitalisation and enclosures.
 # ------------------------------------------------------------------------------
 formatting:
-  
-  # If a line is shorter than this value (default 0), it will be joined with the next line,
-  # unless it ends a sentence or is a list item. Set to 0 to disable line joining.
-  min_chars_per_line: 0 
+  # Join lines shorter than this value, unless they end a sentence or start a
+  # list. 0 disables line joining.
+  min_chars_per_line: 0
 
-  # Lines exceeding this character count will be wrapped/split at the nearest space.
-  # Set to 0 to disable, or a suitable width (default 0).
+  # Wrap lines longer than this value at the nearest space. 0 disables wrapping.
   max_chars_per_line: 0
-  
-  # Defines how to handle page breaks.
-  # Options: "___" (default), "--- PAGE SEPARATOR ---" or "none".
-  page_separator: "___" 
-  
-  # If true, ensures the first alphabetic character of every line is capitalized.
+
+  # "___", "--- PAGE SEPARATOR ---" or "none".
+  page_separator: "___"
+
+  # Capitalise the first letter of each Latin line.
   enforce_line_capitalization: false
-  
+
   # Options passed to pdfplumber table detection. An empty map uses its defaults.
   extract_table: {}
 
-  # Applies a wrapper around content that matches a regex.
-  # REGEX IS NOT CASE SENSITIVE, using Python flavoured regex.
-  #
-  # For more information, view https://docs.python.org/3/library/re.html
-  # [DEV] TODO: Support before/after, e.g. replace ". - " with "\n -"
-  regex_enclosures:
-
-    # Pattern to match the content to be wrapped (e.g., list/array)
-    - pattern: '\[.*?\]' 
-
-    # The symbol to wrap the matched content with. e.g., '`' will result in `[1, 2, 3]`.
-      wrapper: '`' 
-
-    # You can specify more than one item
-    # - pattern: '\[.*?\]' 
-      # wrapper: '`' 
-    - pattern: '' 
-      wrapper: '`' 
+  # Wrap regex matches with a symbol. Empty means no wrapping.
+  # Example:
+  #   - pattern: '\[.*?\]'
+  #     wrapper: '`'
+  regex_enclosures: []
 
 # ------------------------------------------------------------------------------
 # 5. ACTIONS
-# Defines actions to take after successful extraction.
+# Output and image handling after extraction.
 # ------------------------------------------------------------------------------
 actions:
-  # If true, the extracted text will be copied to the system clipboard.
-  copy: false 
-  
-  # If set to a valid string path, the extracted text will be written to that file.
-  # write_file: "output.md"
+  # Copy the extracted text to the system clipboard.
+  copy: true
+
+  # Write the extracted text to this path. An empty value disables file output.
+  # Example: "output.md"
   write_file: ""
 
-  # If set, images will be extracted and written to this directory
-  # in addition to standard text extraction.
-  # - Ensure that the directory is made before running.
-  # - Useful for extracting diagrams, tables which you can then use OCR on. 
-  # - Alternatively, you can embed the images in your notes.
-  image_dir: "./images"
-  
-  # The target image format for extracted images. Can be a single string (e.g., "png") 
-  # or a list for preferred formats. The first item is used by default. Falls back to png
+  # Extract images to this directory. An empty value disables extraction.
+  # Ensure the directory exists before you run pdf-fmt.
+  image_dir: ""
+
+  # Preferred image formats, highest priority first. Falls back to png.
+  # Example: ["webp", "svg", "jpeg"]
   image_format:
-    - "webp"
-    - "svg"
     - "png"
-    - "jpeg"
- 
-  # If an extracted image exceeds this size, it will fall back to the next specified format.
-  # Defaults to 2000 kB or 2 MB
+
+  # Fall back to the next format when the image exceeds this size in kB.
   fallback_image_kb: 2000
 
-  # If set, output images over a specific similarity threshold will be discarded.
-  # Set to 95% by default.
+  # Discard images with a similarity at or above this percentage.
   image_discard_threshold: 95
