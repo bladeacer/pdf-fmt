@@ -20,7 +20,10 @@ reason is not obvious from the code; never restate the code or mark it with `FIX
 | `tests/` | `unittest` suite importing real modules, with end-to-end PDF and CLI coverage |
 | `tools/` | Documentation and gate checks |
 | `skills/` | Vendored agent skills |
-| `plan.md` | Work plan and version target |
+| `docs/changelogs/` | Per-version release notes and a generated index |
+| `docs/decisions/` | Architecture decision records |
+| `docs/api/` | Public API reference |
+| `plan.md` | Remaining work plan and version target |
 
 Keep modules small: the adacovex gate fails any Python file above 10% of codebase LOC.
 
@@ -29,9 +32,11 @@ Keep modules small: the adacovex gate fails any Python file above 10% of codebas
 - `make test` runs `python -m unittest discover -sv tests`
 - `make test-e2e` runs the end-to-end tests, including the compiled binary when built
 - `make lint` runs `uv run ruff check`
-- `make docs-check` rejects em dashes in hand-written Markdown docs
+- `make docs-check` rejects em dashes in Markdown docs
+- `make changelog-index` regenerates `docs/changelogs/index.md`
 - `make complexity` runs the adacovex 10% LOC gate on source files
-- `make check` runs `lint`, `test`, `compile`, `test-e2e`, `docs-check` and `complexity` in order
+- `make check` runs `lint`, `test`, `compile`, `test-e2e`, `changelog-index`,
+  `docs-check` and `complexity` in order
 - `make sbom` generates `sbom.json` with the sibling adacovex binary
 - `make run ARGS='...'` runs the script entry point
 - `make compile`, `make run-compiled` build and check the Nuitka binary
@@ -58,7 +63,7 @@ in `CREDITS.md`. Load it from that path when you write or check documentation, d
 commit messages. Keep the vendored text unchanged.
 
 The em dash is banned. Use a comma, a colon or a new sentence instead. `make docs-check`
-enforces this rule for hand-written Markdown.
+enforces this rule for every Markdown file, including generated files.
 
 ## Commit messages
 
@@ -91,7 +96,7 @@ issue at the end of the body with `Closes #123` when one exists.
 | `cli` | Entry points and `pdf_fmt/startup/` |
 | `tests` | `tests/` |
 | `tools` | Lint/gate tooling and scripts |
-| `docs` | `README.md`, `AGENTS.md`, `CREDITS.md`, `plan.md`, changelogs |
+| `docs` | `README.md`, `AGENTS.md`, `CREDITS.md`, `plan.md`, `docs/` |
 | `skills` | Vendored agent skills under `skills/` |
 | `build` | `Makefile`, `pyproject.toml`, `build.py`, dependencies |
 | `ci` | `.github/workflows/` |
