@@ -8,7 +8,7 @@ BUILD_DIR = build
 EXE = $(BUILD_DIR)/pdf-fmt
 LOG_FILE = nuitka-build.log
 
-.PHONY: help setup test test-e2e lint check run compile run-compiled act clean requirements release docs-check complexity sbom
+.PHONY: help setup test test-e2e lint check run compile run-compiled act clean requirements release docs-check changelog-index complexity sbom
 
 # Default target: show help
 help:
@@ -23,6 +23,7 @@ help:
 	@echo "  lint          Run Ruff checks"
 	@echo "  check         Run lint, tests, compile, E2E, docs and complexity gates"
 	@echo "  docs-check    Reject em dashes in hand-written Markdown docs"
+	@echo "  changelog-index  Regenerate docs/changelogs/index.md"
 	@echo "  complexity    Run the adacovex 10% LOC gate on source files"
 	@echo "  sbom          Generate sbom.json with the sibling adacovex binary"
 	@echo "  run           Run pdf-fmt.py using .venv. Pass ARGS with make run ARGS='--version'"
@@ -50,10 +51,13 @@ test-e2e:
 lint:
 	$(UV) run ruff check
 
-check: lint test compile test-e2e docs-check complexity
+check: lint test compile test-e2e changelog-index docs-check complexity
 
 docs-check:
 	$(UV) run python tools/check_docs.py
+
+changelog-index:
+	$(UV) run python tools/build_changelog_index.py
 
 complexity:
 	../adacovex/bin/adacovex complexity --target=. --excludes=md,rst \
