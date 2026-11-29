@@ -24,8 +24,10 @@ and issues.
 
 ### Project Status
 
-Version 1.0.0 uses BCP 47 locale tags. Legacy values `en-UK` and `none` are
-rejected. Use a compiled binary or `uv tool install` for a stable release.
+Version 1.1.0 uses BCP 47 locale tags. Legacy values `en-UK` and `none` are
+rejected. English spelling variants come from OS dictionaries when present, with
+pure-Python data as a fallback. Use a compiled binary or `uv tool install` for a
+stable release.
 Release notes are in [CHANGELOG.md](./CHANGELOG.md).
 
 ### Features
@@ -70,7 +72,9 @@ extraction, either **dependency** needs to be installed and accessible in your `
 ## Configuration
 
 The configuration options available are documented in the
-[`pdf-fmt.yaml`](./pdf-fmt.yaml) file.
+[`pdf-fmt.yaml`](./pdf-fmt.yaml) file. The file shows the built-in default for
+every value. Each value is a no-op, so copy the file and change only the options
+you need.
 
 * **`filters`**: Regex rules for character exclusion and pattern-based filtering
   * excluding footers matching a regex pattern.

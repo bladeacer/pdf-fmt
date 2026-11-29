@@ -511,3 +511,24 @@ boundaries and image and footer handling.*
   them with correct formatting and auto-indentation.
 - [ ] Code Protection: enclose a line in a code block when it starts with `#` to avoid
   Markdown parsing problems.
+
+## 14. Version 1.1.0
+
+Scope: keep all behaviour from 1.0.0 and improve spelling data and configuration
+clarity. No config key changes, so no major version bump.
+
+- [x] Replace breame with codespell pair data and spylls. Both are pure Python, so
+  Alpine and other musl systems need no native wheel. OS Hunspell files take
+  priority: spylls reads `.aff` and `.dic` pairs, then a plain `.dic` word list.
+  Codespell supplies fresh en-GB and en-US pairs, and spylls supplies `en_US`
+  when the OS has no dictionary. OS validity checks block a mapping only when
+  the source is valid and the target is not.
+- [x] Drop the `en-GB` ignore list entries for `filter`, `connection` and
+  `categorical`. Codespell has no `philtre` or `connexion` mappings.
+- [x] Reorganise `pdf-fmt.yaml` so each value is the built-in no-op default.
+  Examples stay in comments. The sample no longer enables clipboard writes,
+  image extraction or ASCII-only filtering.
+- [x] Add end-to-end coverage for the config options that affect extraction,
+  formatting, spelling and images.
+- [x] Add `tests/__init__.py` so the local test package wins over the `tests`
+  package that codespell installs into site-packages.

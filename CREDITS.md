@@ -17,6 +17,19 @@ We apply two project overrides. We use British spelling, and our docs gate
 rejects em dashes. The gate lives in `tools/check_docs.py` and runs through
 `make docs-check`.
 
+## Spelling data
+
+English variant pairs come from
+[codespell](https://github.com/codespell-project/codespell) 2.4.3. Upstream code
+is GPL-2.0-only and its dictionaries are derived from CC BY-SA 3.0 sources. We
+read the pair file at runtime. We do not copy the data into this repo. See
+[the upstream licence note](https://github.com/codespell-project/codespell#license).
+
+OS Hunspell dictionaries are read by
+[spylls](https://github.com/zverok/spylls) 0.1.7, a pure-Python Hunspell port
+under MPL-2.0. Its bundled `en_US` dictionary is used when the OS has none. See
+[the upstream licence](https://github.com/zverok/spylls/blob/master/LICENSE).
+
 ## Dependencies
 
 `pyproject.toml` lists the runtime and build dependencies. `sbom.json` records

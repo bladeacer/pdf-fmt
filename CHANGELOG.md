@@ -6,6 +6,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 with plain version headings and no Unreleased section. This project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 1.1.0 - 2026-11-29
+
+### Added
+
+- OS Hunspell dictionary lookup through spylls, with codespell pair data as a
+  pure-Python fallback for systems without OS dictionaries.
+- End-to-end tests for the configuration options that change extraction,
+  formatting, spelling and image output.
+
+### Changed
+
+- Reorganised `pdf-fmt.yaml` so every value shows its built-in no-op default.
+- Replaced breame with maintained pair data that leaves `filter`, `connection`
+  and `categorical` unchanged.
+
+### Removed
+
+- Dropped the `en-GB` ignore list entries for `filter`, `connection` and
+  `categorical`. The new pair data does not produce the old `philtre` and
+  `connexion` forms.
+
 ## 1.0.0 - 2026-11-28
 
 ### Added
