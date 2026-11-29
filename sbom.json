@@ -3,7 +3,7 @@
   "specVersion": "1.5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-11-28T20:09:46",
+    "timestamp": "2026-11-29T16:30:10",
     "tools": [
       {"vendor": "bladeacer", "name": "adacovex", "version": "1.76.0"}
     ],
@@ -11,7 +11,7 @@
       "type": "application",
       "bom-ref": "pkg:alire/pdf-fmt",
       "name": "pdf-fmt",
-      "language": "Python; Shell; PowerShell",
+      "language": "C; Python; Shell",
       "purl": "pkg:alire/pdf-fmt",
       "properties": [{"name": "adacovex:proof_level", "value": "Stone"}, {"name": "adacovex:standard", "value": "DO-178C, ISO 26262, IEC 62304"}, {"name": "adacovex:dal_target", "value": "DAL-C"}, {"name": "adacovex:level", "value": "DAL-C / ASIL B / Class A"}]
       }
@@ -19,19 +19,26 @@
   "components": [
     {
       "type": "library",
+      "bom-ref": "pkg:generic/python3.13",
+      "name": "python3.13",
+      "language": "Python; C",
+      "purl": "pkg:generic/python3.13",
+      "properties": [{"name": "adacovex:proof_level", "value": "Not proved"}, {"name": "adacovex:dep_scope", "value": "vendored"}]
+      },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/scons-3.1.2",
+      "name": "scons-3.1.2",
+      "language": "Python",
+      "purl": "pkg:generic/scons-3.1.2",
+      "properties": [{"name": "adacovex:proof_level", "value": "Not proved"}, {"name": "adacovex:dep_scope", "value": "vendored"}]
+      },
+    {
+      "type": "library",
       "bom-ref": "pkg:pypi/babel",
       "name": "babel",
       "language": "Python",
       "purl": "pkg:pypi/babel",
-      "description": "Python package referenced by the project (requirements.txt)",
-      "properties": [{"name": "adacovex:proof_level", "value": "Not proved"}, {"name": "adacovex:dep_scope", "value": "dev"}]
-      },
-    {
-      "type": "library",
-      "bom-ref": "pkg:pypi/breame",
-      "name": "breame",
-      "language": "Python",
-      "purl": "pkg:pypi/breame",
       "description": "Python package referenced by the project (requirements.txt)",
       "properties": [{"name": "adacovex:proof_level", "value": "Not proved"}, {"name": "adacovex:dep_scope", "value": "dev"}]
       },
@@ -50,6 +57,15 @@
       "name": "charset-normalizer",
       "language": "Python",
       "purl": "pkg:pypi/charset-normalizer",
+      "description": "Python package referenced by the project (requirements.txt)",
+      "properties": [{"name": "adacovex:proof_level", "value": "Not proved"}, {"name": "adacovex:dep_scope", "value": "dev"}]
+      },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/codespell",
+      "name": "codespell",
+      "language": "Python",
+      "purl": "pkg:pypi/codespell",
       "description": "Python package referenced by the project (requirements.txt)",
       "properties": [{"name": "adacovex:proof_level", "value": "Not proved"}, {"name": "adacovex:dep_scope", "value": "dev"}]
       },
@@ -145,6 +161,15 @@
       },
     {
       "type": "library",
+      "bom-ref": "pkg:pypi/spylls",
+      "name": "spylls",
+      "language": "Python",
+      "purl": "pkg:pypi/spylls",
+      "description": "Python package referenced by the project (requirements.txt)",
+      "properties": [{"name": "adacovex:proof_level", "value": "Not proved"}, {"name": "adacovex:dep_scope", "value": "dev"}]
+      },
+    {
+      "type": "library",
       "bom-ref": "pkg:pypi/typing-extensions",
       "name": "typing-extensions",
       "language": "Python",
@@ -213,6 +238,15 @@
       },
     {
       "type": "library",
+      "bom-ref": "pkg:generic/bash",
+      "name": "bash",
+      "version": "5.3.20(1)-release",
+      "purl": "pkg:generic/bash",
+      "description": "System tool referenced by the project (dev dependency)",
+      "properties": [{"name": "adacovex:proof_level", "value": "Not proved"}, {"name": "adacovex:dep_scope", "value": "system"}]
+      },
+    {
+      "type": "library",
       "bom-ref": "pkg:generic/make",
       "name": "make",
       "version": "4.4.1",
@@ -249,19 +283,28 @@
       },
     {
       "type": "library",
-      "bom-ref": "pkg:generic/bash",
-      "name": "bash",
-      "version": "5.3.20(1)-release",
-      "purl": "pkg:generic/bash",
+      "bom-ref": "pkg:generic/gh",
+      "name": "gh",
+      "version": "2.106.0",
+      "purl": "pkg:generic/gh",
       "description": "System tool referenced by the project (dev dependency)",
       "properties": [{"name": "adacovex:proof_level", "value": "Not proved"}, {"name": "adacovex:dep_scope", "value": "system"}]
       },
     {
       "type": "library",
-      "bom-ref": "pkg:generic/gh",
-      "name": "gh",
-      "version": "2.106.0",
-      "purl": "pkg:generic/gh",
+      "bom-ref": "pkg:generic/pytest",
+      "name": "pytest",
+      "version": "9.2.0",
+      "purl": "pkg:generic/pytest",
+      "description": "System tool referenced by the project (dev dependency)",
+      "properties": [{"name": "adacovex:proof_level", "value": "Not proved"}, {"name": "adacovex:dep_scope", "value": "system"}]
+      },
+    {
+      "type": "library",
+      "bom-ref": "pkg:generic/node",
+      "name": "node",
+      "version": "26.13.1",
+      "purl": "pkg:generic/node",
       "description": "System tool referenced by the project (dev dependency)",
       "properties": [{"name": "adacovex:proof_level", "value": "Not proved"}, {"name": "adacovex:dep_scope", "value": "system"}]
       },
@@ -278,7 +321,7 @@
   "dependencies": [
     {
       "ref": "pkg:alire/pdf-fmt",
-      "dependsOn": ["pkg:pypi/babel", "pkg:pypi/breame", "pkg:pypi/cffi", "pkg:pypi/charset-normalizer", "pkg:pypi/cryptography", "pkg:pypi/langcodes", "pkg:pypi/pdfminer-six", "pkg:pypi/pdfplumber", "pkg:pypi/pillow", "pkg:pypi/pycparser", "pkg:pypi/pypdfium2", "pkg:pypi/pyperclip", "pkg:pypi/pyyaml", "pkg:pypi/ruff", "pkg:pypi/typing-extensions", "pkg:pypi/zhconv", "pkg:github/actions/checkout@v6", "pkg:github/actions/setup-python@v5", "pkg:github/Nuitka/Nuitka-Action@main", "pkg:github/actions/upload-artifact@v4", "pkg:github/actions/download-artifact@v4", "pkg:generic/make", "pkg:generic/python", "pkg:generic/pip", "pkg:generic/git", "pkg:generic/bash", "pkg:generic/gh", "pkg:generic/adacovex"]
+      "dependsOn": ["pkg:generic/python3.13", "pkg:generic/scons-3.1.2", "pkg:pypi/babel", "pkg:pypi/cffi", "pkg:pypi/charset-normalizer", "pkg:pypi/codespell", "pkg:pypi/cryptography", "pkg:pypi/langcodes", "pkg:pypi/pdfminer-six", "pkg:pypi/pdfplumber", "pkg:pypi/pillow", "pkg:pypi/pycparser", "pkg:pypi/pypdfium2", "pkg:pypi/pyperclip", "pkg:pypi/pyyaml", "pkg:pypi/ruff", "pkg:pypi/spylls", "pkg:pypi/typing-extensions", "pkg:pypi/zhconv", "pkg:github/actions/checkout@v6", "pkg:github/actions/setup-python@v5", "pkg:github/Nuitka/Nuitka-Action@main", "pkg:github/actions/upload-artifact@v4", "pkg:github/actions/download-artifact@v4", "pkg:generic/bash", "pkg:generic/make", "pkg:generic/python", "pkg:generic/pip", "pkg:generic/git", "pkg:generic/gh", "pkg:generic/pytest", "pkg:generic/node", "pkg:generic/adacovex"]
     }
   ]
 }

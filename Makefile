@@ -102,6 +102,8 @@ compile:
 		--noinclude-unittest-mode=nofollow \
 		--noinclude-pytest-mode=nofollow \
 		--include-package-data=zhconv \
+		--include-package-data=spylls \
+		--include-package-data=codespell_lib \
 		--python-flag=no_docstrings \
 		--warn-unusual-code \
 		--output-file=pdf-fmt \
