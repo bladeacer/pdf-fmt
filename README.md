@@ -28,7 +28,9 @@ Version 1.1.0 uses BCP 47 locale tags. Legacy values `en-UK` and `none` are
 rejected. English spelling variants come from OS dictionaries when present, with
 pure-Python data as a fallback. Use a compiled binary or `uv tool install` for a
 stable release.
-Release notes are in [CHANGELOG.md](./CHANGELOG.md).
+Release notes are in the [changelog index](./docs/changelogs/index.md).
+Recorded design choices are in the
+[decisions index](./docs/decisions/index.md).
 
 ### Features
 
