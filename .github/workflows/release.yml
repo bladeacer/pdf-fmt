@@ -125,12 +125,15 @@ jobs:
         run: python -c "import harper, opencc; print('native backends OK')"
 
   release:
-    name: Create Draft Release
+    name: Create Release
     needs: build
     runs-on: ubuntu-latest
     permissions:
-      contents: write 
+      contents: write
     steps:
+      - name: Check-out repository
+        uses: actions/checkout@v6
+
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
@@ -138,12 +141,17 @@ jobs:
           path: release/
           merge-multiple: true 
 
-      - name: Create Draft Release and Upload
+      - name: Create Release and Upload
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create ${{ github.ref_name }} release/* \
-            --draft \
-            --title "Version ${{ github.ref_name }}" \
-            --notes "Automated multi-arch build." \
-            --repo ${{ github.repository }}
+          CHANGELOG="docs/changelogs/v${GITHUB_REF_NAME}.md"
+          if [ ! -f "$CHANGELOG" ]; then
+            echo "Missing changelog: $CHANGELOG"
+            exit 1
+          fi
+          NOTES="Release notes: [v${GITHUB_REF_NAME}](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/${CHANGELOG})"
+          gh release create "$GITHUB_REF_NAME" release/* \
+            --title "Version $GITHUB_REF_NAME" \
+            --notes "$NOTES" \
+            --repo "$GITHUB_REPOSITORY"
