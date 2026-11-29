@@ -1,17 +1,17 @@
-"""Curated English spelling overrides for known upstream gaps."""
+"""English spelling overrides and safe variant selection."""
 
-TO_BRITISH = {
-    "localization": "localisation",
-    "localize": "localise",
-    "localized": "localised",
-    "organize": "organise",
-    "analyze": "analyse",
-    "behavior": "behaviour",
-}
-TO_AMERICAN = {british: american for american, british in TO_BRITISH.items()}
+from typing import Optional
+
+from .dictionaries import valid_in
+from .variant_data import variant_pairs
 
 
-def apply_curated_map(word: str, locale: str) -> str:
-    """Returns the curated spelling for one lowercase word."""
-    mapping = TO_AMERICAN if locale == 'en-US' else TO_BRITISH
-    return mapping.get(word, word)
+def variant_candidate(word: str, locale: str) -> Optional[str]:
+    """Returns a target variant only when OS dictionaries allow it."""
+    to_us, to_gb = variant_pairs()
+    candidate = (to_us if locale == 'en-US' else to_gb).get(word)
+    if not candidate or candidate == word:
+        return None
+    if valid_in(locale, word) is True and valid_in(locale, candidate) is False:
+        return None
+    return candidate

@@ -1,24 +1,11 @@
 """Locale checks and spelling backends."""
 
-from functools import lru_cache
-from typing import Any, Callable, Dict, List, Tuple
+from typing import Any, Dict, List, Tuple
 
 from pdf_fmt.core import NON_ALPHA_PATTERN, preserve_case, tokenize_text
 
-from .english import apply_curated_map
+from .english import variant_candidate
 from .locale import locale_dictionary, normalize_locale
-
-BREAME_ERROR = "Error: 'breame' library required for spelling. Run: pip install breame."
-
-
-@lru_cache(maxsize=1)
-def _english_backend() -> Tuple[Callable[[str], str], Callable[[str], str]]:
-    """Loads the English spelling functions once per process."""
-    try:
-        from breame.spelling import get_american_spelling, get_british_spelling
-    except ImportError as error:
-        raise RuntimeError(BREAME_ERROR) from error
-    return get_american_spelling, get_british_spelling
 
 
 def enforce_spelling(
@@ -29,7 +16,6 @@ def enforce_spelling(
     if not apply_variant or resolved not in ('en-US', 'en-GB'):
         return text
 
-    american, british = _english_backend()
     ignore_set = {item.lower() for item in ignore_list}
 
     def process_word(word: str) -> str:
@@ -41,22 +27,11 @@ def enforce_spelling(
         if lookup in ignore_set:
             return word
 
-        curated = apply_curated_map(lookup, resolved)
-        if curated != lookup:
-            base_converted = curated
-        else:
-            try:
-                if resolved == 'en-US':
-                    base_converted = american(lookup)
-                else:
-                    base_converted = british(lookup)
-            except ValueError:
-                base_converted = lookup
-
-        if base_converted == lookup:
+        candidate = variant_candidate(lookup, resolved)
+        if not candidate:
             return word
 
-        converted = preserve_case(clean_word, base_converted, resolved)
+        converted = preserve_case(clean_word, candidate, resolved)
         return word.replace(clean_word, converted, 1)
 
     return "".join(
